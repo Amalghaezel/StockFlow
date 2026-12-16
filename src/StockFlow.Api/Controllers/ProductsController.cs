@@ -1,5 +1,6 @@
 using Asp.Versioning;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using StockFlow.Api.Dtos;
 using StockFlow.Api.Models;
 namespace StockFlow.Api.Controllers;
@@ -7,87 +8,76 @@ namespace StockFlow.Api.Controllers;
 [ApiController]
 [ApiVersion("1.0")]
 [Route("api/v{version:apiVersion}/[controller]")]
-public class ProductsController : ControllerBase
+public class ProductsController(AppDbContext db) : ControllerBase
 {
-    private static readonly List<Product> _products =
-    [
-    new() { Id = 1, Sku = "PRD-001", Name = "Clavier mécanique", Price = 189.90m, Quantity = 25 },
-    new() { Id = 2, Sku = "PRD-002", Name = "Souris sans fil", Price = 59.00m, Quantity = 3 },
-    new() { Id = 3, Sku = "PRD-003", Name = "Écran 27 pouces", Price = 899.00m, Quantity = 8 }
-    ];
-    private int _nextId = _products.Max(p => p.Id) + 1;
-
-    [HttpPost]
-    public ActionResult<ProductReadDto> Create(ProductCreateDto dto)
-    {
-        if (_products.Any(p => p.Sku.Equals(dto.Sku,
-        StringComparison.OrdinalIgnoreCase)))
-            return Problem(statusCode: 409, title: "SKU déjà utilisé");
-        var product = new Product
-        {
-            Id = _nextId,
-            Sku = dto.Sku.ToUpperInvariant(),
-            Name = dto.Name,
-            Price = dto.Price,
-            Quantity = dto.Quantity
-        };
-        _products.Add(product);
-
-        return CreatedAtAction(nameof(GetById),
-        new { id = product.Id, version = "1.0" },
-        product.ToReadDto());
-    }
-   git add .
-git commit -m "jour-02: Crud API en mémoire + Swagger + "
-git tag jour-01
-git log --oneline --decorate
-    /// <summary>Liste les produits, filtrables par nom.</summary>
-   /// <param name="search"></param>
-   /// <param name="activeOnly"></param>
-   /// <returns></returns>
     [HttpGet]
-    public ActionResult<IEnumerable<ProductReadDto>> GetAll(
-    [FromQuery] string? search, [FromQuery] bool activeOnly = false)
+    public async Task<ActionResult<IEnumerable<ProductReadDto>>> GetAll()
     {
-        //add filtering by search and activeonly
-        var filteredProducts = _products.AsEnumerable();
-        if (!string.IsNullOrWhiteSpace(search))
-        {
-            filteredProducts = filteredProducts.Where(p => p.Name.Contains(search, StringComparison.OrdinalIgnoreCase) || 
-            p.Sku.Contains(search, StringComparison.OrdinalIgnoreCase));
-        }
-
-        filteredProducts = filteredProducts.Where(p => p.IsActive == activeOnly);
-
-        var result = filteredProducts.Select(p => p.ToReadDto());
-        return Ok(result);
+        var items = await db.Products.AsNoTracking()
+        .OrderBy(p => p.Name).ToListAsync();
+        return Ok(items.Select(p => p.ToReadDto()));
     }
     [HttpGet("{id:int}")]
-    public ActionResult<ProductReadDto> GetById(int id)
+    public async Task<ActionResult<IEnumerable<ProductReadDto>>> GetById(int id)
     {
-        var p = _products.FirstOrDefault(x => x.Id == id);
-        return p is null ? NotFound() : Ok(p);
+        var p = await db.Products.FindAsync(id);
+        if (p is null) return NotFound();
+        return Ok(p.ToReadDto());
     }
-    [HttpGet("sku/{sku}")]
-    public ActionResult<Product> GetBySku(string sku)
-    {
-        var p = _products.FirstOrDefault(x =>
-        x.Sku.Equals(sku, StringComparison.OrdinalIgnoreCase));
-        return p is null ? NotFound() : Ok(p);
-    }
-
     [HttpPut("{id:int}")]
-public IActionResult Update(int id, ProductUpdateDto dto)
-{
-var p = _products.FirstOrDefault(x => x.Id == id);
-if (p is null) return NotFound();
-p.Name = dto.Name; p.Price = dto.Price;
-p.ReorderLevel = dto.ReorderLevel; p.IsActive = dto.IsActive;
-return NoContent();
-}
+    public async Task<IActionResult> Update(int id, ProductUpdateDto dto)
+    {
+        var p = await db.Products.FindAsync(id); // entité suivie
+        if (p is null) return NotFound();
+        p.Name = dto.Name; p.Price = dto.Price; p.UpdatedAt = DateTime.UtcNow;
+        await db.SaveChangesAsync(); // UPDATE ciblé
+        return Ok(new
+        {
+            message = "Produit mis à jour avec succès",
+            product = p.ToReadDto()
+        });
+    }
+    [HttpPost]
+    public async Task<IActionResult> Create(ProductCreateDto dto)
+    {
+        var p = new Product
+        {
+            Sku = dto.Sku,
+            Name = dto.Name,
+            Description = dto.Description,
+            Price = dto.Price,
+            Quantity = dto.Quantity,
+            CreatedAt = DateTime.UtcNow,
+            UpdatedAt = DateTime.UtcNow
+        };
+        db.Products.Add(p);
+        await db.SaveChangesAsync();
+        return CreatedAtAction(
+            nameof(GetById),
+            new { id = p.Id },
+            new
+            {
+                message = "Produit ajouté avec succès",
+                product = p.ToReadDto()
+            }
+        );
+    }
+    [HttpDelete("{id:int}")]
+    public async Task<IActionResult> Delete(int id)
+    {
+        var p = await db.Products.FindAsync(id);
 
-[HttpDelete("{id:int}")]
-public IActionResult Delete(int id)
-=> _products.RemoveAll(x => x.Id == id) == 0
-? NotFound() : NoContent();
+        if (p is null)
+            return NotFound();
+
+        db.Products.Remove(p);
+
+        await db.SaveChangesAsync();
+
+        return Ok(new
+        {
+            message = "Produit supprimé avec succès",
+            product = p.ToReadDto()
+        });
+    }
 }
