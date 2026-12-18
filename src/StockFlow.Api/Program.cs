@@ -2,6 +2,7 @@ using Asp.Versioning;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi;
 
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -40,6 +41,7 @@ builder.Configuration.GetConnectionString("Default"));
 if (builder.Environment.IsDevelopment())
 options.EnableSensitiveDataLogging();
 });
+builder.Services.AddScoped<IUnitOfWork>(sp => (IUnitOfWork)sp.GetRequiredService<AppDbContext>());builder.Services.AddScoped<IProductRepository, ProductRepository>();
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
@@ -57,3 +59,7 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
+
+internal interface IUnitOfWork
+{
+}

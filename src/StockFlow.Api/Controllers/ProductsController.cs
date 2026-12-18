@@ -11,7 +11,7 @@ namespace StockFlow.Api.Controllers;
 public class ProductsController(AppDbContext db) : ControllerBase
 {  
 
-    //add a new product
+    //add a new product 
     [HttpPost]
     public async Task<IActionResult> Create(ProductCreateDto dto)
     {
@@ -29,6 +29,26 @@ public class ProductsController(AppDbContext db) : ControllerBase
         await db.SaveChangesAsync(); // INSERT
         return CreatedAtAction(nameof(GetById), new { id = p.Id }, p.ToReadDto());
     }
+    //POST /api/v1/products/{productId}/movements and status 422 if the quantity is negative or zero
+    [HttpPost("{productId:int}/movements")]
+    public async Task<IActionResult> MovementStock(int productId, ProductCreateDto dto)
+    {
+        if (dto.Quantity <= 0)
+        {
+            return Problem(statusCode: 422, title: "Quantité invalide");
+        }
+        var p = await db.Products.FindAsync(productId); // entité suivie
+        if (p is null) return NotFound();
+        p.Quantity += dto.Quantity;
+        p.UpdatedAt = DateTime.UtcNow;
+        await db.SaveChangesAsync(); // UPDATE ciblé
+        return Ok(new
+        {
+            message = "Mouvement de stock enregistré avec succès",
+            product = p.ToReadDto()
+        });       
+    }
+
     [HttpGet]
     public async Task<ActionResult<IEnumerable<ProductReadDto>>> GetAll()
     {
