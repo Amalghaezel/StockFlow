@@ -7,6 +7,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<Product> Products => Set<Product>();
     protected override void OnModelCreating(ModelBuilder mb)
     {
+        mb.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
         mb.Entity<Product>(e =>
         {
             e.Property(p => p.Sku).HasMaxLength(20).IsRequired();

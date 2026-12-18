@@ -13,4 +13,11 @@ public int ReorderLevel { get; set; } = 5;
 public bool IsActive { get; set; } = true;
 public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 public DateTime? UpdatedAt { get; set; }
+
+public int CategoryId { get; set; }
+public Category Category {get;set;} = null! ; 
+
+public ICollection<ProductSupplier> ProductSuppliers {get;set;} =[];
+
+public ICollection<StockMovement> Movements {get;set;} = [];
 }
