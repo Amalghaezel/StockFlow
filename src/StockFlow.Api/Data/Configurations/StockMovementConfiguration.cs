@@ -5,7 +5,7 @@ namespace StockFlow.Api.Data.Configurations;
 
 public class StockMovementConfiguration : IEntityTypeConfiguration<global::StockMovement>
 {
-    public void Configure(EntityTypeBuilder<global::StockMovement> e)
+<<    public void Configure(EntityTypeBuilder<global::StockMovement> e)
     {
         e.Property(m => m.Type).HasConversion<string>().HasMaxLength(10);
         e.HasIndex(m => new { m.ProductId, m.Date });
@@ -13,4 +13,3 @@ public class StockMovementConfiguration : IEntityTypeConfiguration<global::Stock
         .HasForeignKey(m => m.ProductId).OnDelete(DeleteBehavior.Restrict);
     }
 }
-

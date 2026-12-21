@@ -1,5 +1,5 @@
 namespace StockFlow.Api.Models;
-
+<<
 public class Product
 {
     public int Id { get; set; }
@@ -16,5 +16,4 @@ public class Product
     public int CategoryId { get; set; }
     public Category Category { get; set; } = null!;
     public ICollection<ProductSupplier> ProductSuppliers { get; set; } = [];
-    public ICollection<StockMovement> Movements { get; set; } = [];
-}
+    public ICollection<StockMovement> Movements { get; set; } = [];}

@@ -1,4 +1,4 @@
-
+<<
 using StockFlow.Api.Models;
 
 public enum MovementType { In = 1, Out = 2, Adjust = 3 }
@@ -11,5 +11,4 @@ public class StockMovement
     public int Quantity { get; set; }
     public DateTime Date { get; set; } = DateTime.UtcNow;
     public string? Reason { get; set; }
-    public int? UserId { get; set; } // relié à User au jour 6
-}
+    public int? UserId { get; set; } // reliÃƒÂ© ÃƒÂ  User au jour 6}

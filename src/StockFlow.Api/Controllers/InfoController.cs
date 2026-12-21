@@ -1,5 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
-
+namespace StockFlow.Api.Controllers;
 
 [ApiController, Route("api/[controller]")]
 public class InfoController(IConfiguration config,
