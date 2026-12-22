@@ -8,7 +8,7 @@ using StockFlow.Infrastructure.Persistence;
 
 #nullable disable
 
-namespace StockFlow.Api.Data.Migrations
+namespace StockFlow.Infrastructure.Persistence.Migrations
 {
     [DbContext(typeof(AppDbContext))]
     partial class AppDbContextModelSnapshot : ModelSnapshot
@@ -125,7 +125,7 @@ namespace StockFlow.Api.Data.Migrations
                         {
                             Id = 1,
                             Barcode = "BCD-001",
-                            CategoryId = 0,
+                            CategoryId = 1,
                             CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             IsActive = true,
                             Name = "Clavier mécanique",
@@ -138,7 +138,7 @@ namespace StockFlow.Api.Data.Migrations
                         {
                             Id = 2,
                             Barcode = "BCD-002",
-                            CategoryId = 0,
+                            CategoryId = 2,
                             CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             IsActive = true,
                             Name = "Souris sans fil",
@@ -151,7 +151,7 @@ namespace StockFlow.Api.Data.Migrations
                         {
                             Id = 3,
                             Barcode = "BCD-003",
-                            CategoryId = 0,
+                            CategoryId = 3,
                             CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             IsActive = true,
                             Name = "Écran 27 pouces",

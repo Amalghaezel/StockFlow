@@ -12,7 +12,7 @@ using StockFlow.Infrastructure.Persistence;
 namespace StockFlow.Infrastructure.Persistence.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20261222092902_InitialCreate")]
+    [Migration("20261222100733_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -128,7 +128,7 @@ namespace StockFlow.Infrastructure.Persistence.Migrations
                         {
                             Id = 1,
                             Barcode = "BCD-001",
-                            CategoryId = 0,
+                            CategoryId = 1,
                             CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             IsActive = true,
                             Name = "Clavier mécanique",
@@ -141,7 +141,7 @@ namespace StockFlow.Infrastructure.Persistence.Migrations
                         {
                             Id = 2,
                             Barcode = "BCD-002",
-                            CategoryId = 0,
+                            CategoryId = 2,
                             CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             IsActive = true,
                             Name = "Souris sans fil",
@@ -154,7 +154,7 @@ namespace StockFlow.Infrastructure.Persistence.Migrations
                         {
                             Id = 3,
                             Barcode = "BCD-003",
-                            CategoryId = 0,
+                            CategoryId = 3,
                             CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             IsActive = true,
                             Name = "Écran 27 pouces",

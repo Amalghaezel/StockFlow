@@ -23,35 +23,38 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
             var seedDate = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
             e.HasData(
     new Product
-        {
-            Id = 1,
-            Sku = "PRD-001",
-            Name = "Clavier mécanique",
-            Price = 189.90m,
-            Quantity = 25,
-            Barcode = "BCD-001",
-            CreatedAt = seedDate
-        },
+    {
+        Id = 1,
+        Sku = "PRD-001",
+        Name = "Clavier mécanique",
+        Price = 189.90m,
+        Quantity = 25,
+        Barcode = "BCD-001",
+        CreatedAt = seedDate,
+        CategoryId = 1
+    },
     new Product
-        {
-            Id = 2,
-            Sku = "PRD-002",
-            Name = "Souris sans fil",
-            Price = 59.00m,
-            Quantity = 3,
-            Barcode = "BCD-002",
-            CreatedAt = seedDate
-        },
+    {
+        Id = 2,
+        Sku = "PRD-002",
+        Name = "Souris sans fil",
+        Price = 59.00m,
+        Quantity = 3,
+        Barcode = "BCD-002",
+        CreatedAt = seedDate,
+        CategoryId = 2
+    },
     new Product
-        {
-            Id = 3,
-            Sku = "PRD-003",
-            Name = "Écran 27 pouces",
-            Price = 899.00m,
-            Quantity = 8,
-            Barcode = "BCD-003",
-            CreatedAt = seedDate
-        });
+    {
+        Id = 3,
+        Sku = "PRD-003",
+        Name = "Écran 27 pouces",
+        Price = 899.00m,
+        Quantity = 8,
+        Barcode = "BCD-003",
+        CreatedAt = seedDate,
+        CategoryId = 3
+    });
         });
         mb.Entity<Category>(e =>
         {
