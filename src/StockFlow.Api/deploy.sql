@@ -11,7 +11,7 @@ GO
 BEGIN TRANSACTION;
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
-<<    WHERE [MigrationId] = N'20261216101034_InitialCreate')
+    WHERE [MigrationId] = N'20261216101034_InitialCreate')
 BEGIN
     CREATE TABLE [Products] (
         [Id] int NOT NULL IDENTITY,
@@ -30,7 +30,7 @@ END;
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
-<<    WHERE [MigrationId] = N'20261216101034_InitialCreate')
+    WHERE [MigrationId] = N'20261216101034_InitialCreate')
 BEGIN
     IF EXISTS (SELECT * FROM [sys].[identity_columns] WHERE [name] IN (N'Id', N'CreatedAt', N'Description', N'IsActive', N'Name', N'Price', N'Quantity', N'ReorderLevel', N'Sku', N'UpdatedAt') AND [object_id] = OBJECT_ID(N'[Products]'))
         SET IDENTITY_INSERT [Products] ON;
@@ -44,14 +44,14 @@ END;
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
-<<    WHERE [MigrationId] = N'20261216101034_InitialCreate')
+    WHERE [MigrationId] = N'20261216101034_InitialCreate')
 BEGIN
     CREATE UNIQUE INDEX [IX_Products_Sku] ON [Products] ([Sku]);
 END;
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
-<<    WHERE [MigrationId] = N'20261216101034_InitialCreate'
+    WHERE [MigrationId] = N'20261216101034_InitialCreate'
 )
 BEGIN
     INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
@@ -63,14 +63,14 @@ GO
 BEGIN TRANSACTION;
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
-<<    WHERE [MigrationId] = N'20261216112913_AddProductBarcode')
+    WHERE [MigrationId] = N'20261216112913_AddProductBarcode')
 BEGIN
     ALTER TABLE [Products] ADD [Barcode] nvarchar(50) NOT NULL DEFAULT N'';
 END;
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
-<<    WHERE [MigrationId] = N'20261216112913_AddProductBarcode')
+    WHERE [MigrationId] = N'20261216112913_AddProductBarcode')
 BEGIN
     EXEC(N'UPDATE [Products] SET [Barcode] = N''BCD-001''
     WHERE [Id] = 1;
@@ -79,7 +79,7 @@ END;
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
-<<    WHERE [MigrationId] = N'20261216112913_AddProductBarcode')
+    WHERE [MigrationId] = N'20261216112913_AddProductBarcode')
 BEGIN
     EXEC(N'UPDATE [Products] SET [Barcode] = N''BCD-002''
     WHERE [Id] = 2;
@@ -88,7 +88,7 @@ END;
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
-<<    WHERE [MigrationId] = N'20261216112913_AddProductBarcode')
+    WHERE [MigrationId] = N'20261216112913_AddProductBarcode')
 BEGIN
     EXEC(N'UPDATE [Products] SET [Barcode] = N''BCD-003''
     WHERE [Id] = 3;
@@ -97,7 +97,7 @@ END;
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
-<<    WHERE [MigrationId] = N'20261216112913_AddProductBarcode'
+    WHERE [MigrationId] = N'20261216112913_AddProductBarcode'
 )
 BEGIN
     INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])

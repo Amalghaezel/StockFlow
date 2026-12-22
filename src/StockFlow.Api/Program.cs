@@ -1,6 +1,14 @@
 using Asp.Versioning;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi;
+using StockFlow.Application.Interfaces;
+using StockFlow.Infrastructure.Persistence;
+using StockFlow.Infrastructure.Repositories;
+using StockFlow.Application;
+using StockFlow.Infrastructure;
+using StockFlow.Application.Mapping;
+using StockFlow.Application.Services;
+using StockFlow.Api.Errors;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -18,8 +26,8 @@ builder.Services.AddSwaggerGen(o =>
     var xml = Path.Combine(AppContext.BaseDirectory,
     $"{typeof(Program).Assembly.GetName().Name}.xml");
     o.IncludeXmlComments(xml);
-   
-}); 
+
+});
 builder.Services.AddProblemDetails();
 builder.Services.AddApiVersioning(o =>
 {
@@ -36,12 +44,27 @@ builder.Services.AddApiVersioning(o =>
 });
 builder.Services.AddDbContext<AppDbContext>(options =>
 {
-options.UseSqlServer(
-builder.Configuration.GetConnectionString("Default"));
-if (builder.Environment.IsDevelopment())
-options.EnableSensitiveDataLogging();
+    options.UseSqlServer(
+    builder.Configuration.GetConnectionString("Default"));
+    if (builder.Environment.IsDevelopment())
+        options.EnableSensitiveDataLogging();
 });
-builder.Services.AddScoped<IUnitOfWork>(sp => (IUnitOfWork)sp.GetRequiredService<AppDbContext>());builder.Services.AddScoped<IProductRepository, ProductRepository>();
+builder.Services.AddAutoMapper(cfg => cfg.AddProfile<MappingProfile>());
+builder.Services.AddScoped<IUnitOfWork>(sp => (IUnitOfWork)sp.GetRequiredService<AppDbContext>());
+builder.Services.AddScoped<IProductRepository, ProductRepository>();
+builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
+builder.Services.AddScoped<IProductService, ProductService>();
+
+builder.Services
+.AddApplicationServices(builder.Configuration);
+
+builder.Services
+.AddInfrastructureServices(builder.Configuration);
+
+builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<DomainExceptionHandler>();
+
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
@@ -49,8 +72,9 @@ if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
     app.UseSwagger();
-    app.UseSwaggerUI(); // â†’ /swagger
+    app.UseSwaggerUI(); //  /swagger
 }
+app.UseExceptionHandler();
 
 app.UseHttpsRedirection();
 
