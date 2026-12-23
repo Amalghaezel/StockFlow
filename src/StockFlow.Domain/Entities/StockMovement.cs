@@ -11,4 +11,5 @@ public class StockMovement
     public DateTime Date { get; set; } = DateTime.UtcNow;
     public string? Reason { get; set; }
     public int? UserId { get; set; }
+    public User? User { get; private set; }
 }

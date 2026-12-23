@@ -12,6 +12,7 @@ public class DomainExceptionHandler(IProblemDetailsService pds) : IExceptionHand
         {
             NotFoundException => (404, "Ressource introuvable"),
             ConflictException => (409, "Conflit"),
+            UnauthorizedException => (StatusCodes.Status401Unauthorized, "Authentification refusée"),
             BusinessRuleException => (422, "Règle métier non respectée"),
             _ => (0, "")
         };
