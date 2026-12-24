@@ -27,6 +27,9 @@ public class ProductRepository(AppDbContext db) : IProductRepository
     public Task<bool> SkuExistsAsync(string sku, CancellationToken ct)
     => db.Products.AsNoTracking().AnyAsync(p => p.Sku == sku, ct);
 
+    public Task<bool> ExistsAsync(int productId, CancellationToken ct)
+    => db.Products.AsNoTracking().AnyAsync(p => p.Id == productId, ct);
+
     public Task<List<StockMovement>> GetMovementsAsync(int productId, CancellationToken ct)
     => db.Products.AsNoTracking()
     .Where(p => p.Id == productId)

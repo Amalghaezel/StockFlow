@@ -32,7 +32,7 @@ public record MovementCreateDto
     [StringLength(500)]
     public string? Reason { get; init; }
 }
-public record MovementReadDto(
+public sealed record MovementReadDto(
     int Id,
     MovementType Type,
     int Quantity,
@@ -41,11 +41,6 @@ public record MovementReadDto(
     int? UserId
 );
 
-public record MovementResultDto(
-    int ProductId,
-    string ProductName,
-    MovementType Type,
-    int Quantity,
-    int NewQuantity,
-    string? Reason
+public sealed record MovementResultDto(
+    int Quantity
 );
