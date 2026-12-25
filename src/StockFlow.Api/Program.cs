@@ -1,8 +1,9 @@
 using System.Text;
 using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
-using Asp.Versioning;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.IdentityModel.Tokens;
 using Serilog;
 using StockFlow.Api.Errors;
@@ -32,7 +33,8 @@ builder.Host.UseSerilog((ctx, cfg) =>
 // ---------- 2. Les couches ----------
 builder.Services
 .AddApplicationServices(builder.Configuration);
-builder.Services.AddInfrastructureServices(builder.Configuration);
+builder.Services
+.AddInfrastructureServices(builder.Configuration);
 builder.Services.AddControllers()
 .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddApiVersioning(o =>
@@ -54,10 +56,10 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 {
     o.MapInboundClaims = false;
     o.TokenValidationParameters = new TokenValidationParameters
+
     {
         ValidateIssuer = true,
         ValidIssuer = jwt.Issuer,
-
         ValidateAudience = true,
         ValidAudience = jwt.Audience,
         ValidateIssuerSigningKey = true,
@@ -94,20 +96,43 @@ builder.Services.AddExceptionHandler<DomainExceptionHandler>(); // d'abord le m�
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>(); // puis tout le reste
 builder.Services.AddHealthChecks()
 .AddDbContextCheck<AppDbContext>("sql", tags: ["ready"]);
+// ---------- 5. Performances (jour 8) ----------
+builder.Services.AddOutputCache(o => o.AddPolicy("Catalog", p => p
+.Expire(TimeSpan.FromSeconds(30))
+.SetVaryByQuery("*") // une entrée par page / tri / filtre
+.Tag(EvictCatalogAttribute.Tag)));
+builder.Services.AddResponseCompression(o =>
+{
+    o.EnableForHttps = true;
+    o.Providers.Add<BrotliCompressionProvider>();
+    o.Providers.Add<GzipCompressionProvider>();
+});
+// ---------- 6. Derrière un proxy : IIS, Nginx, Azure (jour 9) ----------
+builder.Services.Configure<ForwardedHeadersOptions>(o =>
+o.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto);
 var app = builder.Build();
+// Commandes d'administration : exécuter, puis quitter sans démarrer le serveur
+if (args.Contains("--seed-admin"))
+{
+    await DbSeeder.SeedAdminAsync(app.Services, app.Configuration);
+    return;
+}
 if (args.Contains("--seed-perf"))
 {
+
     await PerfSeeder.SeedAsync(app.Services);
     return;
 }
 if (app.Environment.IsDevelopment())
     await DbSeeder.SeedAdminAsync(app.Services, app.Configuration);
 // ---------- Le pipeline : l'ordre est important ----------
+app.UseForwardedHeaders(); // en premier : la vraie IP et le vrai schéma
 app.UseMiddleware<CorrelationIdMiddleware>(); // un identifiant pour tous les logs qui suivent
 app.UseSerilogRequestLogging(); // une ligne par requête, avec le code final
 app.UseMiddleware<RequestTimingMiddleware>();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
+app.UseResponseCompression(); // avant tout ce qui écrit une réponse
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
@@ -118,9 +143,9 @@ app.UseCors("Frontend");
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseRateLimiter();
+app.UseOutputCache(); // après CORS et l'authentification
 app.MapControllers();
 app.MapStockFlowHealthChecks();
 if (app.Environment.IsDevelopment())
     app.MapGet("/debug/boom", string () => throw new InvalidOperationException("Erreur provoquée"));
-
 app.Run();
