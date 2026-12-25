@@ -4,7 +4,7 @@ namespace StockFlow.Application.Interfaces;
 
 public interface IProductService
 {
-    Task<List<ProductReadDto>> GetAllAsync(CancellationToken ct);
+    Task<PagedResult<ProductReadDto>> GetPagedAsync(ProductQuery query, CancellationToken ct);
     Task<ProductDetailsDto> GetDetailsAsync(int id, CancellationToken ct);
     Task<List<ProductReadDto>> GetLowStockAsync(CancellationToken ct);
     Task<ProductReadDto> CreateAsync(ProductCreateDto dto, CancellationToken ct);

@@ -13,10 +13,8 @@ public class ProductService(
     IUnitOfWork uow,
     IMapper mapper) : IProductService
 {
-    public async Task<List<ProductReadDto>> GetAllAsync(
-        CancellationToken ct)
-        => mapper.Map<List<ProductReadDto>>(
-            await products.GetAllAsync(ct));
+    public Task<PagedResult<ProductReadDto>> GetPagedAsync(ProductQuery query, CancellationToken ct)
+ => products.GetPagedAsync(query, ct);
 
     public async Task<ProductReadDto> GetByIdAsync(
         int id,

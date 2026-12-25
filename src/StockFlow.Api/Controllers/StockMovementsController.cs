@@ -1,6 +1,7 @@
 using Asp.Versioning;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using StockFlow.Api.Extensions;
 using StockFlow.Api.Security;
 using StockFlow.Application.Dtos;
 using StockFlow.Application.Interfaces;
@@ -14,6 +15,7 @@ public class StockMovementsController(IStockService stock) : ControllerBase
 {
     [Authorize(Policy = Policies.CanMoveStock)]
     [HttpPost]
+    [EvictCatalog]
     public async Task<ActionResult<MovementResultDto>> Record(int productId,
     MovementCreateDto dto, CancellationToken ct)
     => Ok(await stock.RecordMovementAsync(productId, dto, User.GetUserId(), ct)); // signé

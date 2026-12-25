@@ -77,9 +77,7 @@ namespace StockFlow.Infrastructure.Persistence.Migrations
                         .HasColumnType("int");
 
                     b.Property<DateTime>("CreatedAt")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("datetime2")
-                        .HasDefaultValueSql("SYSUTCDATETIME()");
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("Description")
                         .HasMaxLength(500)
@@ -115,6 +113,10 @@ namespace StockFlow.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("CategoryId");
 
+                    b.HasIndex("Name");
+
+                    b.HasIndex("Price");
+
                     b.HasIndex("Sku")
                         .IsUnique();
 
@@ -124,7 +126,7 @@ namespace StockFlow.Infrastructure.Persistence.Migrations
                         new
                         {
                             Id = 1,
-                            Barcode = "BCD-001",
+                            Barcode = "BRC001",
                             CategoryId = 1,
                             CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             IsActive = true,
@@ -137,8 +139,8 @@ namespace StockFlow.Infrastructure.Persistence.Migrations
                         new
                         {
                             Id = 2,
-                            Barcode = "BCD-002",
-                            CategoryId = 2,
+                            Barcode = "BRC002",
+                            CategoryId = 1,
                             CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             IsActive = true,
                             Name = "Souris sans fil",
@@ -150,8 +152,8 @@ namespace StockFlow.Infrastructure.Persistence.Migrations
                         new
                         {
                             Id = 3,
-                            Barcode = "BCD-003",
-                            CategoryId = 3,
+                            Barcode = "BRC003",
+                            CategoryId = 2,
                             CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             IsActive = true,
                             Name = "Écran 27 pouces",
@@ -335,7 +337,7 @@ namespace StockFlow.Infrastructure.Persistence.Migrations
                     b.HasOne("StockFlow.Domain.Entities.Category", "Category")
                         .WithMany("Products")
                         .HasForeignKey("CategoryId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Category");
